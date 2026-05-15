@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String?
+  role     Role
+  bookings Booking[] // <-- Add this line for the inverse relation
+}
+
+model Booking {
+  id         String   @id @default(uuid())
+  customer   User     @relation(fields: [customerId], references: [id])
+  customerId String
+  time       DateTime
+  status     BookingStatus
+}
+
+enum Role {
+  CUSTOMER
+  OWNER
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
